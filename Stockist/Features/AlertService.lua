@@ -149,7 +149,8 @@ function Alerts.Check()
         lastScan = Stockist.db and Stockist.db.scan and Stockist.db.scan.last or nil,
         priceOf = function(id)
             local last = Stockist.store:Latest(id)
-            return last and last.price or nil
+            -- "below 5s" means the price listed (the cheapest unit), not the median the charts follow
+            return last and Stockist.ReadingStore.Headline(last) or nil
         end,
         moveOf = function(id)
             return (Stockist.Ticker.Move(Stockist.store, id, now()))
