@@ -502,3 +502,18 @@ test("a toast with no item just goes away when clicked", function()
     eq(t.frame.shown, false); eq(S.Link.Get("A"), nil)
     Fake.uninstall()
 end)
+
+test("price alerts test the cheapest listing, not the median the charts follow", function()
+    local S = setup()
+    local spy = silence(S)
+    for h = 47, 0, -1 do
+        S.store:Add({ item = 4, ts = NOON - h * HOUR, price = 1000, min = 700, qty = 5 })
+    end
+    S.tracked:Add(4)
+    -- the median is 1000 but the cheapest unit is 700: a limit of 800 is crossed by the listed price
+    S.Alerts.AddRule({ kind = "below", item = 4, value = 800 })
+    S.Alerts.Check()
+    eq(#spy, 1, "fires on the cheapest unit")
+    eq(spy[1].body:find("700c", 1, true) ~= nil or spy[1].body:find("7s", 1, true) ~= nil, true, spy[1].body)
+    Fake.uninstall()
+end)
